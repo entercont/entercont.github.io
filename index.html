@@ -1,1 +1,662 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>entercont - Expressive Profile</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <!-- Шрифт Rubik -->
+    <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            /* Material You Orange Theme Colors */
+            --bg-color: #120c09;
+            --surface-color: #241a15;
+            --surface-variant: #3a2a22;
+            --surface-accent: #4a3428;
+            --primary-color: #e08e5d;
+            --primary-hover: #f0a474;
+            --primary-container: #5e3218;
+            --on-primary: #381c09;
+            --text-primary: #f5e8e1;
+            --text-secondary: #c2b0a6;
+            --border-radius-lg: 32px;
+            --border-radius-md: 16px;
+            --border-radius-pill: 100px;
+            --transition-bounce: cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
 
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            font-family: 'Rubik', sans-serif; 
+            display: flex;
+            justify-content: center;
+            padding: 40px 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 800px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        /* --- Анимации появления --- */
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes waveMove {
+            0% { background-position: 0 0; }
+            100% { background-position: 100px 0; }
+        }
+
+        /* Общие стили карточек */
+        .card {
+            background-color: var(--surface-color);
+            border-radius: var(--border-radius-lg);
+            padding: 24px;
+            position: relative;
+            overflow: hidden;
+            animation: fadeInUp 0.6s var(--transition-bounce) backwards;
+            transition: transform 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(0, 0, 0, 0.3);
+            background-color: #2a1e18;
+        }
+
+        /* Задержки для каскадного появления */
+        .container > *:nth-child(1) { animation-delay: 0.1s; }
+        .container > *:nth-child(2) { animation-delay: 0.2s; }
+        .container > *:nth-child(3) { animation-delay: 0.3s; }
+        .container > *:nth-child(4) { animation-delay: 0.4s; }
+        .container > *:nth-child(5) { animation-delay: 0.5s; }
+        .container > *:nth-child(6) { animation-delay: 0.6s; }
+        .container > *:nth-child(7) { animation-delay: 0.7s; }
+        .container > *:nth-child(8) { animation-delay: 0.8s; }
+
+        .card-title {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .card-title svg {
+            width: 24px;
+            height: 24px;
+            fill: var(--primary-color);
+            transition: transform 0.4s var(--transition-bounce);
+        }
+
+        .card:hover .card-title svg {
+            transform: scale(1.1) rotate(5deg);
+        }
+
+        /* Шапка профиля */
+        .profile-header {
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            padding: 10px;
+        }
+
+        .avatar-container {
+            position: relative;
+            width: 120px;
+            height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .avatar {
+            width: 90px;
+            height: 90px;
+            background-color: #7e57c2;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2;
+            overflow: hidden;
+            transition: transform 0.3s var(--transition-bounce);
+        }
+
+        .avatar-container:hover .avatar { transform: scale(1.05); }
+        
+        .avatar::before, .avatar::after {
+            content: '';
+            position: absolute;
+            background: white;
+        }
+        .avatar::before { width: 50px; height: 15px; transform: translateY(-20px); }
+        .avatar::after { width: 15px; height: 50px; }
+
+        .avatar-decor {
+            position: absolute;
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            border: 8px dotted var(--primary-color);
+            animation: spin 20s linear infinite;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .profile-info h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: -1px;
+            margin-bottom: 4px;
+        }
+
+        .profile-info p {
+            color: var(--text-secondary);
+            margin-bottom: 16px;
+        }
+
+        .badges {
+            display: flex;
+            gap: 8px;
+        }
+
+        .badge {
+            background-color: var(--surface-variant);
+            color: var(--text-secondary);
+            padding: 6px 12px;
+            border-radius: var(--border-radius-md);
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: transform 0.2s, background-color 0.2s;
+        }
+
+        .badge:hover {
+            transform: translateY(-2px);
+            background-color: var(--surface-accent);
+            color: var(--text-primary);
+        }
+
+        .badge svg { width: 14px; height: 14px; fill: currentColor; }
+
+        /* Кнопки */
+        .button-row {
+            display: flex;
+            justify-content: center;
+            margin: 8px 0;
+            animation: fadeInUp 0.6s var(--transition-bounce) 0.2s backwards;
+        }
+
+        .btn {
+            background-color: var(--surface-color);
+            color: var(--text-primary);
+            border: 2px solid var(--surface-variant);
+            padding: 12px 32px;
+            border-radius: var(--border-radius-pill);
+            font-family: inherit;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s var(--transition-bounce);
+            text-decoration: none;
+        }
+
+        .btn:hover {
+            background-color: var(--surface-variant);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(224, 142, 93, 0.2);
+        }
+
+        .btn:active { transform: scale(0.95); }
+
+        /* Списки (About Me) */
+        .list-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background-color: var(--surface-variant);
+            padding: 12px 20px;
+            border-radius: var(--border-radius-pill);
+            margin-bottom: 8px;
+            color: var(--text-primary);
+            transition: transform 0.2s, background-color 0.2s;
+        }
+        
+        .list-item:hover {
+            transform: translateX(6px);
+            background-color: var(--surface-accent);
+        }
+        
+        .list-item svg { width: 18px; height: 18px; fill: var(--primary-color); }
+
+        /* Теги (Tech Stack & Tools) */
+        .tags-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tag {
+            background-color: var(--surface-variant);
+            padding: 8px 16px;
+            border-radius: var(--border-radius-md);
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border: 1px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tag:hover { 
+            border-color: var(--primary-color); 
+            cursor: default;
+            transform: translateY(-2px);
+            background-color: var(--surface-accent);
+        }
+        
+        .tag svg { width: 16px; height: 16px; fill: var(--primary-color); }
+
+        .section-label {
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            margin-top: 16px;
+        }
+
+        /* --- Секция Проектов --- */
+        .project-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .project-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: var(--surface-variant);
+            padding: 16px 20px;
+            border-radius: var(--border-radius-md);
+            text-decoration: none;
+            color: inherit;
+            border: 2px solid transparent;
+            transition: all 0.3s var(--transition-bounce);
+            cursor: pointer;
+        }
+
+        .project-item:hover {
+            background-color: var(--surface-accent);
+            border-color: var(--primary-color);
+            transform: scale(1.02);
+        }
+
+        .project-item:active {
+            transform: scale(0.97);
+            background-color: var(--surface-color);
+        }
+
+        .project-info h3 {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 4px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .project-info p {
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+
+        .project-tags {
+            display: flex;
+            gap: 6px;
+        }
+
+        .project-tags .tag {
+            font-size: 0.75rem;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        /* --- СТАТУСЫ ПРОЕКТОВ (WIP / RELEASED) --- */
+        .project-status {
+            font-size: 0.65rem;
+            padding: 3px 8px;
+            border-radius: 8px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            display: inline-block;
+        }
+
+        .status-wip { 
+            background-color: #d97706; /* Оранжевый */
+            color: #fff; 
+            box-shadow: 0 0 8px rgba(217, 119, 6, 0.4);
+        }
+
+        .status-released { 
+            background-color: #10b981; /* Зеленый */
+            color: #fff; 
+            box-shadow: 0 0 8px rgba(16, 185, 129, 0.4);
+        }
+
+        @media (max-width: 600px) {
+            .profile-header { flex-direction: column; text-align: center; }
+            .badges { justify-content: center; }
+            .project-item { flex-direction: column; align-items: flex-start; gap: 12px; }
+            .project-tags { margin-top: 4px; }
+        }
+
+        /* Streak */
+        .streak-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+        }
+
+        .streak-box {
+            background-color: var(--surface-variant);
+            padding: 20px;
+            border-radius: var(--border-radius-lg);
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            transition: transform 0.3s ease;
+        }
+
+        .streak-box:hover { transform: translateY(-4px); }
+
+        .streak-box.highlight {
+            background: linear-gradient(135deg, #633014, #49210c);
+            box-shadow: 0 4px 15px rgba(99, 48, 20, 0.4);
+        }
+
+        .streak-icon {
+            width: 40px;
+            height: 40px;
+            background-color: var(--primary-color);
+            border-radius: 12px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: transform 0.3s var(--transition-bounce);
+        }
+
+        .streak-box:hover .streak-icon { transform: scale(1.1) rotate(-5deg); }
+
+        .streak-box.highlight .streak-icon { background-color: #e07d45; }
+        .streak-icon svg { width: 24px; height: 24px; fill: var(--on-primary); }
+
+        .streak-info h3 { font-size: 1.5rem; display: flex; align-items: baseline; gap: 4px; }
+        .streak-info span { font-size: 1rem; font-weight: 400; }
+        .streak-info p { color: var(--text-secondary); font-size: 0.85rem; }
+        .streak-box.highlight p { color: #e0c3b2; }
+
+        /* Волнистая линия с анимацией */
+        .wave-divider {
+            width: 100%;
+            height: 20px;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20' preserveAspectRatio='none'%3E%3Cpath d='M0,10 Q10,0 20,10 T40,10 T60,10 T80,10 T100,10' fill='none' stroke='%23e08e5d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
+            background-size: 100px 20px;
+            margin: 10px 0;
+            animation: waveMove 3s linear infinite;
+            opacity: 0.8;
+        }
+
+        /* Футер */
+        .footer {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+            margin-top: 10px;
+        }
+
+        .footer-buttons {
+            display: flex;
+            gap: 12px;
+        }
+
+        .footer-text {
+            color: var(--text-secondary);
+            font-size: 0.8rem;
+            margin-top: 10px;
+            transition: color 0.2s;
+        }
+        
+        .footer-text:hover { color: var(--primary-color); }
+
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Профиль -->
+    <div class="card">
+        <div class="profile-header">
+            <div class="avatar-container">
+                <div class="avatar-decor"></div>
+                <div class="avatar"></div>
+            </div>
+            <div class="profile-info">
+                <p>Hi, I'm</p>
+                <h1>entercont</h1>
+                <p>I create malwares and sometimes useful software.</p>
+                <div class="badges">
+                    <span class="badge">
+                        <svg viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+                        Earth
+                    </span>
+                    <span class="badge">
+                        <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+                        C++
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Кнопка Telegram -->
+    <div class="button-row">
+        <a href="#" class="btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 0 0-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.74-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+            Telegram
+        </a>
+    </div>
+
+    <!-- About Me -->
+    <div class="card">
+        <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+            About me
+        </div>
+        <div class="list-item">
+            <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
+            Developer
+        </div>
+        <div class="list-item">
+            <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+            Mostly C++
+        </div>
+        <div class="list-item">
+            <svg viewBox="0 0 24 24"><path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm-8 12H4v-2h8v2zm0-4H4V8h8v4zm6 4h-4v-2h4v2zm0-4h-4V8h4v4z"/></svg>
+            Know batch (sorry)
+        </div>
+    </div>
+
+    <!-- Tech stack -->
+    <div class="card">
+        <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+            Tech stack
+        </div>
+        <div class="section-label">Main</div>
+        <div class="tags-container">
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                C++
+            </div>
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                C# (baldi mods)
+            </div>
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Python
+            </div>
+        </div>
+    </div>
+
+    <!-- Tools -->
+    <div class="card">
+        <div class="section-label" style="margin-top: 0;">Tools</div>
+        <div class="tags-container">
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Git
+            </div>
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Gemini
+            </div>
+            <div class="tag">
+                <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                Visual studio
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- PROJECTS SECTION (СЕКЦИЯ ПРОЕКТОВ)         -->
+    <!-- ========================================== -->
+    <div class="card">
+        <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M20 6h-8l-2-2H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-2 8h-4v4h-4v-4H6v-4h4V6h4v4h4v4z"/></svg>
+            My Projects
+        </div>
+        
+        <div class="project-list">
+            
+            <!-- Проект 1: ThankYouForTheCat -->
+            <a href="https://gamebanana.com/mods/733656" target="_blank" class="project-item">
+                <div class="project-info">
+                    <h3>
+                        ThankYouForTheCat
+                        <span class="project-status status-released">Released</span>
+                    </h3>
+                    <p>Numberslop мод для Baldi's Basics.</p>
+                </div>
+                <div class="project-tags">
+                    <span class="tag">C#</span>
+                </div>
+            </a>
+
+            <!-- Проект 2: Infinity school -->
+            <a href="https://gamebanana.com/wips/104041" target="_blank" class="project-item">
+                <div class="project-info">
+                    <h3>
+                        Infinity school
+                        <span class="project-status status-wip">WIP</span>
+                    </h3>
+                    <p>Переделка в хоррор известной инди-игры.</p>
+                </div>
+                <div class="project-tags">
+                    <span class="tag">C#</span>
+                </div>
+            </a>
+
+            <!-- Проект 3: praise4 -->
+            <a href="https://gamebanana.com/mods/704514" target="_blank" class="project-item">
+                <div class="project-info">
+                    <h3>
+                        praise4
+                        <span class="project-status status-released">Released</span>
+                    </h3>
+                    <p>Numberslop мод для Baldi's Basics.</p>
+                </div>
+                <div class="project-tags">
+                    <span class="tag">C#</span>
+                </div>
+            </a>
+
+        </div>
+    </div>
+    <!-- ========================================== -->
+
+    <!-- Streak -->
+    <div class="card">
+        <div class="card-title">
+            <svg viewBox="0 0 24 24"><path d="M12 2c0 0-4 4-4 8 0 2.21 1.79 4 4 4s4-1.79 4-4c0-4-4-8-4-8zm0 13c-2.76 0-5 2.24-5 5v2h10v-2c0-2.76-2.24-5-5-5z"/></svg>
+            Streak
+        </div>
+        
+        <div class="streak-grid">
+            <div class="streak-box highlight">
+                <div class="streak-icon">
+                    <svg viewBox="0 0 24 24"><path d="M12 2c0 0-4 4-4 8 0 2.21 1.79 4 4 4s4-1.79 4-4c0-4-4-8-4-8zm0 13c-2.76 0-5 2.24-5 5v2h10v-2c0-2.76-2.24-5-5-5z"/></svg>
+                </div>
+                <div class="streak-info">
+                    <h3>1 <span>days</span></h3>
+                    <p>Current streak</p>
+                </div>
+            </div>
+            
+            <div class="streak-box">
+                <div class="streak-icon" style="background-color: var(--surface-accent);">
+                    <svg viewBox="0 0 24 24" style="fill: var(--primary-color);"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94.63 1.5 1.98 2.63 3.61 2.96V19H7v2h10v-2h-4v-3.1c1.63-.33 2.98-1.46 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+                </div>
+                <div class="streak-info">
+                    <h3>1 <span>days</span></h3>
+                    <p>Longest this year</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Волнистая линия -->
+    <div class="wave-divider"></div>
+
+    <!-- Футер (Кнопки) -->
+    <div class="footer">
+        <div class="footer-buttons">
+            <a href="https://github.com/entercont?tab=repositories" target="_blank" class="btn" style="background-color: var(--primary-color); color: var(--on-primary); border-color: var(--primary-color);">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14.5v-9l6 4.5-6 4.5z"/></svg>
+                All repositories
+            </a>
+        </div>
+        <div class="footer-text">Made with Expressive Profile</div>
+    </div>
+
+</div>
+
+</body>
+</html>
